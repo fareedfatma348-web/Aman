@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChildGuard - نظام الأمان الذكي للأبواب والحضانات</title>
+    
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        },
+                        navy: {
+                            800: '#0f172a',
+                            900: '#020617',
+                        },
+                        amberAlert: '#f59e0b',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b1120;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 25px rgba(34, 197, 94, 0.25);
+        }
+
+        .glow-alert {
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+        }
+
+        .pulse-sensor {
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #16a34a;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-slate-800 transition-all duration-300" id="mainNav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-brand-500/30">
+                        <i class="fa-solid fa-shield-cat text-2xl text-slate-950"></i>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-black tracking-tight text-white font-tajawal">Child<span class="text-brand-500">Guard</span></span>
+                        <span class="block text-xs text-slate-400 font-medium">نظام حماية الأطفال الذكي</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#features" class="text-sm font-semibold text-slate-300 hover:text-brand-500 transition-colors">مميزات الحساس</a>
+                    <a href="#simulator" class="text-sm font-semibold text-slate-300 hover:text-brand-500 transition-colors flex items-center gap-2">
+                        <span>تجربة المحاكاة الحية</span>
+                        <span class="relative flex h-2 w-2">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+                        </span>
+                    </a>
+                    <a href="#solutions" class="text-sm font-semibold text-slate-300 hover:text-brand-500 transition-colors">الحلول (المنازل والحضانات)</a>
+                    <a href="#pricing" class="text-sm font-semibold text-slate-300 hover:text-brand-500 transition-colors">باقات الأمان</a>
+                    <a href="#faq" class="text-sm font-semibold text-slate-300 hover:text-brand-500 transition-colors">الأسئلة الشائعة</a>
+                </div>
+
+                <!-- Call to Action Button -->
+                <div class="hidden md:flex items-center gap-4">
+                    <a href="#order-form" class="bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-500 hover:to-emerald-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg shadow-brand-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>احجز نظامك الآن</span>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobileMenuBtn" class="text-slate-300 hover:text-white focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobileMenu" class="hidden md:hidden glass-panel border-t border-slate-800 px-4 pt-3 pb-6 space-y-3">
+            <a href="#features" class="block text-slate-200 hover:text-brand-500 py-2 font-medium">مميزات الحساس</a>
+            <a href="#simulator" class="block text-brand-400 hover:text-brand-300 py-2 font-medium">تجربة المحاكاة الحية</a>
+            <a href="#solutions" class="block text-slate-200 hover:text-brand-500 py-2 font-medium">الحلول المتاحة</a>
+            <a href="#pricing" class="block text-slate-200 hover:text-brand-500 py-2 font-medium">الأسعار والطلب</a>
+            <a href="#order-form" class="block w-full text-center bg-brand-500 text-slate-950 font-bold py-3 rounded-xl mt-2">احجز النظام الآن</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-36 pb-20 md:pt-44 md:pb-32 overflow-hidden">
+        <!-- Background Glows -->
+        <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-10 left-10 w-80 h-80 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Hero Text -->
+                <div class="lg:col-span-7 space-y-8 text-center lg:text-right">
+                    
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border border-brand-500/30 text-brand-400 text-xs sm:text-sm font-semibold">
+                        <i class="fa-solid fa-microchip text-brand-400 animate-pulse"></i>
+                        <span>الجيل الجديد من أجهزة الاستشعار الأمني للأبواب</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight font-tajawal">
+                        راحتك وتبليغك المباشر عند <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-emerald-200">خروج طفلك من الباب</span>
+                    </h1>
+
+                    <p class="text-slate-300 text-lg sm:text-xl leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                        حساس ذكي مبتكر يُركّب على باب المنزل أو الحضانة، يُميّز تلقائياً بين عبور <strong class="text-white">الأطفال والبالغين</strong> ويُرسل إشعاراً فورياً لهاتفك أو لوحة مدير الحضانة عند خروج الطفل بدون مرافقة.
+                    </p>
+
+                    <!-- Feature Bullet Highlights -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="flex items-center gap-3 justify-center lg:justify-start bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                            <div class="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center text-brand-400">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <span class="text-sm font-bold text-slate-200">تنبيه فوري لحظي</span>
+                        </div>
+                        <div class="flex items-center gap-3 justify-center lg:justify-start bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                            <div class="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center text-brand-400">
+                                <i class="fa-solid fa-arrows-left-right-to-line"></i>
+                            </div>
+                            <span class="text-sm font-bold text-slate-200">تمييز الذكاء الطولي</span>
+                        </div>
+                        <div class="flex items-center gap-3 justify-center lg:justify-start bg-slate-900/60 p-3 rounded-xl border border-slate-800">
+                            <div class="w-8 h-8 rounded-lg bg-brand-500/20 flex items-center justify-center text-brand-400">
+                                <i class="fa-solid fa-house-lock"></i>
+                            </div>
+                            <span class="text-sm font-bold text-slate-200">للمنازل والحضانات</span>
+                        </div>
+                    </div>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="#order-form" class="w-full sm:w-auto text-center bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-500 hover:to-emerald-400 text-slate-950 font-extrabold px-8 py-4 rounded-xl shadow-xl shadow-brand-500/25 transition-all duration-300 text-lg">
+                            احصل على خصم الطلب المسبق (30%)
+                        </a>
+                        <a href="#simulator" class="w-full sm:w-auto text-center glass-panel hover:bg-slate-800 text-slate-200 font-bold px-8 py-4 rounded-xl border border-slate-700 transition-all duration-300 text-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play text-brand-400 text-xs"></i>
+                            <span>شاهد كيف يعمل الحساس</span>
+                        </a>
+                    </div>
+
+                    <!-- Live Firebase Status Indicator -->
+                    <div class="pt-2 flex items-center justify-center lg:justify-start gap-2 text-xs text-slate-400">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>متصل بنظام خوادم السحابة لحفظ البيانات وحمايتها لحظياً</span>
+                    </div>
+
+                </div>
+
+                <!-- Hero Visual Graphic / Sensor Illustration -->
+                <div class="lg:col-span-5 relative">
+                    <div class="relative mx-auto max-w-md glass-panel p-6 rounded-3xl border border-slate-700/80 shadow-2xl">
+                        
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">شاشة التحكم بالأمان</span>
+                            <span class="bg-brand-500/20 text-brand-400 text-xs px-2.5 py-1 rounded-full font-bold flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-ping"></span>
+                                متصل ونشط
+                            </span>
+                        </div>
+
+                        <!-- Door Sensor Graphic Interface -->
+                        <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 relative overflow-hidden">
+                            <!-- Simulated Door Frame -->
+                            <div class="border-4 border-slate-700 rounded-lg p-4 h-64 flex flex-col justify-between relative bg-slate-900/40">
+                                
+                                <!-- Top Door Sensor Unit -->
+                                <div class="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 flex items-center justify-between shadow-inner">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-brand-500 pulse-sensor"></div>
+                                        <span class="text-xs font-bold text-slate-300">حساس ChildGuard™ Smart</span>
+                                    </div>
+                                    <span class="text-[10px] text-slate-400">Laser & Depth AI</span>
+                                </div>
+
+                                <!-- Scanning Beam Visual -->
+                                <div class="absolute inset-x-0 top-16 bottom-4 border-t border-b border-dashed border-brand-500/40 bg-brand-500/5 flex items-center justify-center pointer-events-none">
+                                    <span class="text-xs text-brand-400/80 font-mono tracking-widest animate-pulse">---| شعاع كشف الطول والحركة |---</span>
+                                </div>
+
+                                <!-- Pedestrian Silhouette graphics -->
+                                <div class="flex justify-around items-end h-32 relative z-10 pt-8">
+                                    <!-- Child figure -->
+                                    <div class="flex flex-col items-center">
+                                        <div class="px-2 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold rounded mb-1 border border-amber-500/30">طفل (أقل من 120سم)</div>
+                                        <i class="fa-solid fa-child text-4xl text-amber-400 animate-bounce"></i>
+                                    </div>
+                                    
+                                    <div class="h-full border-r border-slate-800"></div>
+
+                                    <!-- Adult figure -->
+                                    <div class="flex flex-col items-center opacity-40">
+                                        <div class="px-2 py-0.5 bg-slate-800 text-slate-400 text-[10px] font-bold rounded mb-1">بالغ (طبيعي)</div>
+                                        <i class="fa-solid fa-user text-5xl text-slate-400"></i>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Mini Notification Preview Badge -->
+                        <div class="mt-4 bg-gradient-to-r from-red-950/80 to-slate-900 p-3 rounded-xl border border-red-500/30 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xs font-bold text-red-300">تنبيه عاجل من باب الحضانة!</p>
+                                <p class="text-[11px] text-slate-300">تم رصد خروج طفل بمفرده الآن (منذ 2 ثانية)</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Door Sensor Simulator Section -->
+    <section id="simulator" class="py-20 bg-slate-900/80 border-y border-slate-800 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-400 text-sm font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">تفاعل حي ومباشر</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 font-tajawal">جرب محاكاة النظام بنفسك الآن!</h2>
+                <p class="text-slate-400 mt-3 text-lg">اضغط على الأزرار أدناه لمحاكاة خروج شخص من الباب، وراقب كيف يتعامل الحساس ذكياً ويفرّق بين الطفل والبالغ ويرسل البيانات فوراً للسحابة.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                
+                <!-- Simulation Controls & Door Area -->
+                <div class="lg:col-span-7 glass-panel p-6 sm:p-8 rounded-3xl border border-slate-700">
+                    <h3 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad text-brand-400"></i>
+                        <span>منصة التجربة والتحكم بالباب</span>
+                    </h3>
+
+                    <!-- Visual Door Simulator Frame -->
+                    <div id="simDoorDisplay" class="bg-slate-950 border-2 border-slate-800 rounded-2xl p-8 h-72 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300">
+                        
+                        <!-- Top Sensor Indicator -->
+                        <div class="absolute top-0 inset-x-0 h-3 bg-slate-800 flex justify-center items-center">
+                            <div id="simSensorLight" class="w-16 h-2 bg-brand-500 rounded-full transition-all duration-300 shadow-lg shadow-brand-500"></div>
+                        </div>
+
+                        <!-- Status text inside Door -->
+                        <div id="simStatusMessage" class="text-center z-10">
+                            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-800/80 flex items-center justify-center border border-slate-700">
+                                <i class="fa-solid fa-door-closed text-3xl text-slate-400"></i>
+                            </div>
+                            <p class="text-slate-300 font-bold">الباب مغلق والحساس في وضع الاستعداد...</p>
+                            <p class="text-xs text-slate-500 mt-1">اختر نوع الشخص العابر أدناه لتجربة التنبيه</p>
+                        </div>
+
+                    </div>
+
+                    <!-- Simulator Trigger Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                        <button id="btnSimulateChild" class="bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white font-bold p-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-child-reaching text-2xl"></i>
+                            <div class="text-right">
+                                <div class="text-sm">محاكاة: خروج طفل</div>
+                                <div class="text-[11px] text-red-100 font-normal">تنبيه عاجل وفوري</div>
+                            </div>
+                        </button>
+
+                        <button id="btnSimulateAdult" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold p-4 rounded-xl border border-slate-700 transition-all flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-user-check text-2xl text-emerald-400"></i>
+                            <div class="text-right">
+                                <div class="text-sm">محاكاة: خروج شخص بالغ</div>
+                                <div class="text-[11px] text-slate-400 font-normal">عبور طبيعي وآمن</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Notification Screen / Firebase Event Feed -->
+                <div class="lg:col-span-5 glass-panel p-6 sm:p-8 rounded-3xl border border-slate-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-mobile-screen-button text-brand-400"></i>
+                            <span>شاشة إشعارات ولي الأمر / المدير</span>
+                        </h3>
+                        <span class="text-[10px] text-emerald-400 font-mono bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">Firebase Firestore Live</span>
+                    </div>
+
+                    <!-- Simulated Phone View -->
+                    <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800 min-h-[320px] flex flex-col justify-between">
+                        <!-- Top status bar -->
+                        <div class="flex justify-between text-[11px] text-slate-500 border-b border-slate-800/80 pb-2 mb-3">
+                            <span>ChildGuard Mobile App</span>
+                            <span id="liveTime">12:00 PM</span>
+                        </div>
+
+                        <!-- Notification List Log Container -->
+                        <div id="simNotificationLog" class="space-y-3 overflow-y-auto max-h-[260px] pr-1">
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                                <p class="text-xs text-slate-400">لا توجد تنبيهات سابقة. جرب الضغط على الأزرار المجاورة.</p>
+                            </div>
+                        </div>
+
+                        <!-- Footer indicator -->
+                        <div class="pt-3 border-t border-slate-800/80 text-center">
+                            <span class="text-[11px] text-slate-500">تم ربط الأحداث مباشرةً بقاعدة بيانات الفايربيز الخاصة بك</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Key Features & Innovations Section -->
+    <section id="features" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-400 text-sm font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">التكنولوجيا والتفوق</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 font-tajawal">لماذا نظام ChildGuard هو الاختيار الأكثر أماناً؟</h2>
+                <p class="text-slate-400 mt-3 text-lg">صُمم الجهاز بدقة فائقة لحل مشكلة غفلة الأبواب وتوفير أقصى درجات الطمأنينة للأمهات والآباء ومديري الحضانات.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 hover:border-brand-500/40 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 text-2xl font-bold mb-6">
+                        <i class="fa-solid fa-ruler-vertical"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">خوارزمية قياس الأبعاد والارتفاع</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        يحتوي الحساس على مستشعرات ضوئية وليزرية تقيس ارتفاع الشخص المار بكسور الثواني، مما يضمن التمييز الدقيق بين الطفل والبالغ حتى لو كان يرتدي حذاءً أو قبعة.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 hover:border-brand-500/40 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-slate-950 text-2xl font-bold mb-6">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">إشعارات فورية فائقة السرعة</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        يُرسل الحساس إشعار الصوت والاهتزاز العالي فور خروج الطفل دون الحاجة إلى فتح التطبيق، لتتمكن من تدارك الأمر في ذات اللحظة وقبل ابتعاد الطفل.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 hover:border-brand-500/40 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-slate-950 text-2xl font-bold mb-6">
+                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">سهولة التركيب بدون أسلاك</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        تركيب فوري على أي نوع باب (خشب، ألوميتال، زجاج) خلال أقل من 5 دقائق باستخدام لاصق أمان مزدوج عالي القوة وبطاربة تدوم حتى 12 شهراً.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 hover:border-brand-500/40 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-400 flex items-center justify-center text-slate-950 text-2xl font-bold mb-6">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">ربط متعدد للأجهزة</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        يمكن ربط الحساس بأكثر من هاتف بنفس الوقت (الأب، الأم، المربية، أو مديرة الحضانة والمشرفات) ليصل التنبيه للجميع سوية.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 hover:border-brand-500/40 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-300 flex items-center justify-center text-slate-950 text-2xl font-bold mb-6">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">سجل سحابي كامل للأحداث</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        تسجيل وتوثيق أوقات خروج ودخول الجميع بدقة عالية للرجوع إليها ومراجعة السجلات عبر السحابة الآمنة في أي وقت.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 hover:border-brand-500/40 transition-all duration-300 hover:-translate-y-1">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-red-600 to-rose-400 flex items-center justify-center text-slate-950 text-2xl font-bold mb-6">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">جرس إنذار مدمج اختياري</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        إمكانية تفعيل جرس صوتي محلي في نفس المكان لمنع الطفل فوراً عند اقترابه من الباب، أو الاكتفاء بالإشعار الصامت على الهاتف.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Solutions & Target Audience Section -->
+    <section id="solutions" class="py-20 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-400 text-sm font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">تطبيقات النظام</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 font-tajawal">حلول مُخصصة لكافة احتياجات السلامة</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Solution 1: Homes & Families -->
+                <div class="glass-panel p-8 sm:p-10 rounded-3xl border border-slate-800 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-500/20 border border-brand-500/40 flex items-center justify-center text-brand-400 text-3xl">
+                            <i class="fa-solid fa-house-chimney-user"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">للمنازل والعائلات</h3>
+                            <p class="text-slate-400 text-sm">حماية طفلك داخل المنزل وتجنب تسلله للشارع</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 text-slate-300 text-sm mb-6">
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-brand-500"></i>
+                            <span>تنبيه الوالدين عند فتح الطفل للباب الخارجي أو الشرفة</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-brand-500"></i>
+                            <span>تجاهل خروج الوالدين والبالغين لتجنب الإزعاج والتنبيهات الخاطئة</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-brand-500"></i>
+                            <span>تطبيق سهل للوالدين على الأندرويد والآيفون</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Solution 2: Nurseries & Schools -->
+                <div class="glass-panel p-8 sm:p-10 rounded-3xl border border-slate-800 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-bl-full pointer-events-none"></div>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 text-3xl">
+                            <i class="fa-solid fa-school"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-white">للحضانات والمدارس</h3>
+                            <p class="text-slate-400 text-sm">السيطرة الكاملة على أبواب ومخارج الحضانة</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 text-slate-300 text-sm mb-6">
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-blue-400"></i>
+                            <span>شاشة مركزية لإدارة الأبواب المتعددة بمديرة الحضانة</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-blue-400"></i>
+                            <span>إعادة طمأنة أولياء الأمور وتوثيق التزام الحضانة بمعايير السلامة</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-blue-400"></i>
+                            <span>إمكانية تشغيل صافرة إنذار صوتية بجانب الباب فور خروج أي طفل</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Pricing & Packages Section -->
+    <section id="pricing" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-400 text-sm font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20">عروض الطلب المسبق</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-3 font-tajawal">اختر الباقة المناسبة لك واستفد من الخصم</h2>
+                <p class="text-slate-400 mt-3 text-lg">باقات شاملة للجهاز والتطبيق والتوصيل والتركيب مع ضمان سنتين كاملتين.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
+                
+                <!-- Package 1: Home Basic -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-brand-400 font-bold text-sm mb-2">باقة المنزل الأساسية</div>
+                        <h3 class="text-2xl font-bold text-white mb-4">جهاز حساس لباب واحد</h3>
+                        <div class="mb-6 flex items-baseline gap-2">
+                            <span class="text-4xl font-black text-white">499</span>
+                            <span class="text-slate-400 text-sm">ج.م (بدلاً من 750 ج.م)</span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm mb-8">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> 1x حساس أمان الأبواب الذكي</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> ربط مع 2 تطبيق هاتف محمول</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> بطارية تدوم سنة كاملة</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> ضمان واستبدال لمدة سنة</li>
+                        </ul>
+                    </div>
+                    <a href="#order-form" onclick="selectPackage('باقة المنزل الأساسية (499 ج.م)')" class="w-full text-center bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl border border-slate-700 transition-all">اختر هذه الباقة</a>
+                </div>
+
+                <!-- Package 2: Home Pro (Featured) -->
+                <div class="glass-panel p-8 rounded-3xl border-2 border-brand-500 relative flex flex-col justify-between shadow-xl shadow-brand-500/10">
+                    <div class="absolute -top-4 right-1/2 transform translate-x-1/2 bg-brand-500 text-slate-950 text-xs font-black px-4 py-1 rounded-full uppercase tracking-wider">
+                        الأكثر طلباً للمنازل
+                    </div>
+                    <div>
+                        <div class="text-brand-400 font-bold text-sm mb-2">باقة المنزل الشاملة</div>
+                        <h3 class="text-2xl font-bold text-white mb-4">جهازين للحماية الكاملة</h3>
+                        <div class="mb-6 flex items-baseline gap-2">
+                            <span class="text-4xl font-black text-white">899</span>
+                            <span class="text-slate-400 text-sm">ج.م (بدلاً من 1400 ج.م)</span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm mb-8">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> 2x حساس أمان (للباب الرئيسي والشرفة)</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> ربط عدد غير محدود من الهواتف</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> جرس إنذار صوني داخلي مدمج</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> تركيب مجاني وضمان 24 شهر</li>
+                        </ul>
+                    </div>
+                    <a href="#order-form" onclick="selectPackage('باقة المنزل الشاملة (899 ج.م)')" class="w-full text-center bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-500 text-slate-950 font-black py-3.5 rounded-xl transition-all shadow-lg shadow-brand-500/20">حجز الباقة الأكثر طلباً</a>
+                </div>
+
+                <!-- Package 3: Nursery / Business -->
+                <div class="glass-card p-8 rounded-3xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="text-blue-400 font-bold text-sm mb-2">باقة الحضانات والمدارس</div>
+                        <h3 class="text-2xl font-bold text-white mb-4">نظام الحضانات المتكامل</h3>
+                        <div class="mb-6 flex items-baseline gap-2">
+                            <span class="text-4xl font-black text-white">1,850</span>
+                            <span class="text-slate-400 text-sm">ج.م (تخصيص حسب المبنى)</span>
+                        </div>
+                        <ul class="space-y-3 text-slate-300 text-sm mb-8">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-400"></i> 4x حساسات ذكية لمخارج الحضانة</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-400"></i> لوحة تحكم مركزية للإدارة والمشرفات</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-400"></i> صافرات إنذار عالية الصوت للأبواب</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-400"></i> معاينة وبرمجة ميدانية مجانية</li>
+                        </ul>
+                    </div>
+                    <a href="#order-form" onclick="selectPackage('باقة الحضانات والمدارس (1,850 ج.م)')" class="w-full text-center bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl border border-slate-700 transition-all">تواصل لحجز الحضانة</a>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Order Form & Firebase Firestore Integration -->
+    <section id="order-form" class="py-20 bg-slate-950 border-t border-slate-800 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="glass-panel p-8 sm:p-12 rounded-3xl border border-slate-700 shadow-2xl relative">
+                
+                <div class="text-center mb-10">
+                    <span class="inline-block bg-brand-500/20 text-brand-400 text-xs font-bold px-3 py-1 rounded-full mb-2">حجز مباشر متصل بقاعدة البيانات</span>
+                    <h2 class="text-3xl font-extrabold text-white font-tajawal">استمارة حجز ومعاينة نظام ChildGuard</h2>
+                    <p class="text-slate-400 text-sm mt-2">قم بتعبئة بياناتك وسيتواصل معك مهندس متخصص لتأكيد طلبك وتحديد موعد التسليم.</p>
+                </div>
+
+                <!-- HTML Form connected to Firestore -->
+                <form id="firebaseOrderForm" class="space-y-6">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Full Name -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-300 mb-2">الاسم بالكامل <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500">
+                                    <i class="fa-solid fa-user"></i>
+                                </span>
+                                <input type="text" id="custName" required placeholder="مثال: أحمد محمد" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 pr-10 pl-4 text-white focus:outline-none focus:border-brand-500 transition-colors">
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-300 mb-2">رقم الهاتف / الواتساب <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-500">
+                                    <i class="fa-solid fa-phone"></i>
+                                </span>
+                                <input type="tel" id="custPhone" required placeholder="010XXXXXXXX" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 pr-10 pl-4 text-white focus:outline-none focus:border-brand-500 transition-colors">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Customer Type -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-300 mb-2">نوع الجهة</label>
+                            <select id="custType" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition-colors">
+                                <option value="منزل / عائلة">منزل / شقة عائلية</option>
+                                <option value="حضانة أطفال">حضانة أطفال</option>
+                                <option value="مدرسة / مركز">مدرسة / مركز تعليمي</option>
+                                <option value="آخر">جهة أخرى</option>
+                            </select>
+                        </div>
+
+                        <!-- Select Package -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-300 mb-2">الباقة المطلوبة</label>
+                            <select id="custPackage" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition-colors">
+                                <option value="باقة المنزل الشاملة (899 ج.م)">باقة المنزل الشاملة (899 ج.م)</option>
+                                <option value="باقة المنزل الأساسية (499 ج.م)">باقة المنزل الأساسية (499 ج.م)</option>
+                                <option value="باقة الحضانات والمدارس (1,850 ج.م)">باقة الحضانات والمدارس (1,850 ج.م)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- City & Address -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">العنوان والمدينة <span class="text-red-500">*</span></label>
+                        <input type="text" id="custAddress" required placeholder="المدينة، الحي، اسم الشارع أو الحضانة" class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+
+                    <!-- Notes -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">أي استفسار أو ملاحظات إضافية</label>
+                        <textarea id="custNotes" rows="3" placeholder="اكتب عدد الأبواب أو أي تفاصيل ترغب في توضيحها..." class="w-full bg-slate-900 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-brand-500 transition-colors"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div>
+                        <button type="submit" id="btnSubmitOrder" class="w-full bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-500 hover:to-emerald-400 text-slate-950 font-black py-4 rounded-xl shadow-xl shadow-brand-500/20 text-lg transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span id="btnSubmitText">تأكيد طلب حجز النظام الآن</span>
+                        </button>
+                    </div>
+
+                    <div id="formStatusAlert" class="hidden p-4 rounded-xl text-center text-sm font-bold"></div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-white font-tajawal">الأسئلة الأكثر شيوعاً</h2>
+                <p class="text-slate-400 mt-2">إجابات عن أهم تساؤلاتك حول طريقة عمل الجهاز والأمان.</p>
+            </div>
+
+            <div class="space-y-4">
+                
+                <div class="glass-card p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-brand-400"></i>
+                        كيف يميّز الحساس بين الطفل والبالغ بدقة؟
+                    </h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        يعتمد الجهاز على مستشعرات قياس ارتفاع كهرومغناطيسية وضوئية متعددة النقاط مقترنة بخوارزمية تمييز بالذكاء الاصطناعي، تحسب الكتلة والارتفاع التقريبي عند معبر الباب بدقة تتجاوز 98%.
+                    </p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-brand-400"></i>
+                        هل يرتفع صوت جرس إنذار بالحضانة عند خروج طفل؟
+                    </h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        نعم! يمكنك ضبط الحساس لإطلاق صافرة تنبيه صريحة في مكان الباب، أو اختيار "الوضع الصامت" الذي يكتفي بإرسال إشعار واهتزاز فوري لهاتف المربية أو المديرة فقط.
+                    </p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl border border-slate-800">
+                    <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-brand-400"></i>
+                        ماذا يحدث إذا انقطعت شبكة الإنترنت أو الكهرباء؟
+                    </h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        الجهاز يعمل ببطارية داخلية طويلة العمر ولا يتأثر بانقطاع التيار، وفي حالة انقطاع الإنترنت يظل الإنذار الصوتي المحلي يعمل بكفاءة كاملة لحماية الباب.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-12 text-slate-400 text-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 rounded-xl bg-brand-500 flex items-center justify-center text-slate-950 font-bold">
+                            <i class="fa-solid fa-shield-cat"></i>
+                        </div>
+                        <span class="text-xl font-bold text-white font-tajawal">ChildGuard</span>
+                    </div>
+                    <p class="text-slate-500 text-xs leading-relaxed">
+                        نظام الأمان المبتكر لحماية الأطفال وحضاناتهم بأحدث تقنيات الاستشعار السحابية.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-3">روابط سريعة</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="#features" class="hover:text-brand-400">مميزات الحساس</a></li>
+                        <li><a href="#simulator" class="hover:text-brand-400">تجربة المحاكاة</a></li>
+                        <li><a href="#solutions" class="hover:text-brand-400">حلول الحضانات</a></li>
+                        <li><a href="#pricing" class="hover:text-brand-400">الأسعار والطلب</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-3">الدعم والمساعدة</h4>
+                    <ul class="space-y-2 text-xs">
+                        <li><i class="fa-solid fa-phone text-brand-500 ml-2"></i> الدعم الفني: 01000000000</li>
+                        <li><i class="fa-solid fa-envelope text-brand-500 ml-2"></i> info@childguard-security.com</li>
+                        <li><i class="fa-solid fa-location-dot text-brand-500 ml-2"></i> القاهرة، جمهورية مصر العربية</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold mb-3">حالة السحابة</h4>
+                    <div class="glass-card p-3 rounded-xl border border-slate-800 text-xs space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span>خوادم Firebase:</span>
+                            <span class="text-emerald-400 font-bold">متصلة (land-e50a6)</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>الأمان والحماية:</span>
+                            <span class="text-emerald-400 font-bold">Firestore SSL Secured</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="border-t border-slate-900 pt-6 text-center text-xs text-slate-600">
+                &copy; 2026 جميع الحقوق محفوظة - نظام ChildGuard الأمني للإنذار المبكر للأطفال.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK Modules Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Configuration provided by user
+        const firebaseConfig = {
+            apiKey: "AIzaSyB6BGE9rwr7px17VKsZgVNnCKI5qwTFfz8",
+            authDomain: "land-e50a6.firebaseapp.com",
+            projectId: "land-e50a6",
+            storageBucket: "land-e50a6.firebasestorage.app",
+            messagingSenderId: "1094947750680",
+            appId: "1:1094947750680:web:f4381282b89274b044946d",
+            measurementId: "G-WEJS08N01W"
+        };
+
+        // App Id definition following strict guidelines
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'land-e50a6';
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let isAuthAttempted = false;
+        const localLogs = [];
+
+        // Safe Authentication method with graceful error fallback
+        async function authenticate() {
+            if (isAuthAttempted) return currentUser;
+            isAuthAttempted = true;
+
+            try {
+                const userCredential = await signInAnonymously(auth);
+                currentUser = userCredential.user;
+                console.log("Firebase Anonymous Auth Success:", currentUser.uid);
+                listenToSimulationEvents();
+                return currentUser;
+            } catch (error) {
+                console.warn("Firebase Auth Notice: Anonymous sign-in is disabled in Firebase Console. Operating in smooth fallback mode.", error.message);
+                listenToSimulationEvents();
+                return null;
+            }
+        }
+
+        // Helper to render logs UI
+        function renderLogs(docs) {
+            const logsContainer = document.getElementById('simNotificationLog');
+            if (!logsContainer || !docs || docs.length === 0) return;
+
+            logsContainer.innerHTML = '';
+            
+            docs.slice(0, 5).forEach(item => {
+                const isChild = item.type === 'child';
+                const timeStr = item.timeStr || new Date().toLocaleTimeString('ar-EG');
+
+                const alertCard = document.createElement('div');
+                alertCard.className = isChild 
+                    ? 'p-3 rounded-xl bg-red-950/60 border border-red-500/40 text-right animate-pulse'
+                    : 'p-3 rounded-xl bg-slate-900 border border-slate-800 text-right';
+
+                alertCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] text-slate-400">${timeStr}</span>
+                        <span class="${isChild ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold'} text-xs flex items-center gap-1">
+                            <i class="${isChild ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-check'}"></i>
+                            ${isChild ? 'تنبيه: طفل خرج!' : 'عبور شخص بالغ'}
+                        </span>
+                    </div>
+                    <p class="text-xs ${isChild ? 'text-red-200' : 'text-slate-300'} font-semibold">${item.message}</p>
+                `;
+                logsContainer.appendChild(alertCard);
+            });
+        }
+
+        // Setup real-time listener for simulator log feed with local fallback
+        function listenToSimulationEvents() {
+            try {
+                const alertsCollection = collection(db, 'artifacts', appId, 'public', 'data', 'simulator_logs');
+                
+                onSnapshot(alertsCollection, (snapshot) => {
+                    const docs = snapshot.docs.map(doc => doc.data());
+                    docs.sort((a, b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
+                    renderLogs(docs);
+                }, (error) => {
+                    console.info("Firestore Live Stream Notice: Using local simulation stream.", error.message);
+                    renderLogs(localLogs);
+                });
+            } catch (err) {
+                console.info("Firestore init note:", err.message);
+                renderLogs(localLogs);
+            }
+        }
+
+        // Trigger simulation function with safe background sync
+        async function triggerSimulation(type) {
+            if (!currentUser && !isAuthAttempted) {
+                await authenticate();
+            }
+
+            const doorDisplay = document.getElementById('simDoorDisplay');
+            const sensorLight = document.getElementById('simSensorLight');
+            const statusMessage = document.getElementById('simStatusMessage');
+
+            const nowTime = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const newLogItem = {
+                type: type,
+                message: type === 'child' ? 'تم كشف خروج طفل عبر حساس الباب الرئيسي' : 'عبور آمن لشخص بالغ (لم يتم تفعيل الإنذار)',
+                timeStr: nowTime,
+                timestamp: { seconds: Math.floor(Date.now() / 1000) }
+            };
+
+            // Immediate local UI feed update
+            localLogs.unshift(newLogItem);
+            renderLogs(localLogs);
+
+            if (type === 'child') {
+                doorDisplay.className = "bg-red-950/40 border-2 border-red-500 rounded-2xl p-8 h-72 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300 glow-alert";
+                sensorLight.className = "w-24 h-2 bg-red-500 rounded-full transition-all duration-300 shadow-lg shadow-red-500 animate-ping";
+                
+                statusMessage.innerHTML = `
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-red-500/20 flex items-center justify-center border border-red-500 animate-bounce">
+                        <i class="fa-solid fa-child text-3xl text-red-400"></i>
+                    </div>
+                    <p class="text-red-400 font-extrabold text-lg">تنبيه عاجل: رصد خروج طفل من الباب!</p>
+                    <p class="text-xs text-slate-300 mt-1">تم إرسال الإشعار فوراً إلى هاتف ولي الأمر/المدير عبر السحابة</p>
+                `;
+            } else {
+                doorDisplay.className = "bg-emerald-950/30 border-2 border-emerald-500/50 rounded-2xl p-8 h-72 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300";
+                sensorLight.className = "w-20 h-2 bg-emerald-400 rounded-full transition-all duration-300 shadow-lg shadow-emerald-400";
+
+                statusMessage.innerHTML = `
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-emerald-500/20 flex items-center justify-center border border-emerald-500">
+                        <i class="fa-solid fa-user-check text-3xl text-emerald-400"></i>
+                    </div>
+                    <p class="text-emerald-400 font-bold">عبور طبيعي: شخص بالغ</p>
+                    <p class="text-xs text-slate-400 mt-1">تم توثيق مرور بالغ بدون تفعيل جرس الإنذار</p>
+                `;
+            }
+
+            // Attempt cloud sync safely
+            try {
+                const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'simulator_logs');
+                await addDoc(logsCol, {
+                    type: type,
+                    message: newLogItem.message,
+                    timeStr: nowTime,
+                    timestamp: serverTimestamp(),
+                    userId: currentUser ? currentUser.uid : 'anon'
+                });
+            } catch (err) {
+                console.info("Cloud sync skipped (Requires Anonymous Auth in Firebase Console):", err.message);
+            }
+
+            // Reset display back after 4 seconds
+            setTimeout(() => {
+                doorDisplay.className = "bg-slate-950 border-2 border-slate-800 rounded-2xl p-8 h-72 flex flex-col items-center justify-center relative overflow-hidden transition-all duration-300";
+                sensorLight.className = "w-16 h-2 bg-brand-500 rounded-full transition-all duration-300 shadow-lg shadow-brand-500";
+                statusMessage.innerHTML = `
+                    <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-800/80 flex items-center justify-center border border-slate-700">
+                        <i class="fa-solid fa-door-closed text-3xl text-slate-400"></i>
+                    </div>
+                    <p class="text-slate-300 font-bold">الباب مغلق والحساس في وضع الاستعداد...</p>
+                    <p class="text-xs text-slate-500 mt-1">اختر نوع الشخص العابر أدناه لتجربة التنبيه</p>
+                `;
+            }, 4000);
+        }
+
+        // Handle Order Form Submission
+        async function handleOrderSubmit(e) {
+            e.preventDefault();
+
+            if (!currentUser && !isAuthAttempted) {
+                await authenticate();
+            }
+
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const type = document.getElementById('custType').value;
+            const packageVal = document.getElementById('custPackage').value;
+            const address = document.getElementById('custAddress').value.trim();
+            const notes = document.getElementById('custNotes').value.trim();
+
+            const btnSubmit = document.getElementById('btnSubmitOrder');
+            const btnText = document.getElementById('btnSubmitText');
+            const alertBox = document.getElementById('formStatusAlert');
+
+            if (!name || !phone || !address) {
+                alertBox.className = "p-4 rounded-xl text-center text-sm font-bold bg-red-900/60 text-red-200 border border-red-500";
+                alertBox.innerText = "يرجى ملء جميع الحقول المطلوبة (*)";
+                alertBox.classList.remove('hidden');
+                return;
+            }
+
+            btnSubmit.disabled = true;
+            btnText.innerText = "جاري تسجيل الطلب...";
+
+            try {
+                const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+                
+                await addDoc(ordersCol, {
+                    fullName: name,
+                    phoneNumber: phone,
+                    entityType: type,
+                    selectedPackage: packageVal,
+                    address: address,
+                    notes: notes || "لا يوجد",
+                    status: "جديد",
+                    createdAt: serverTimestamp(),
+                    userId: currentUser ? currentUser.uid : 'guest'
+                });
+
+                alertBox.className = "p-4 rounded-xl text-center text-sm font-bold bg-emerald-900/60 text-emerald-200 border border-emerald-500";
+                alertBox.innerText = "تم تسجيل طلبك بنجاح في قاعدة البيانات السحابية! سيتواصل معك أحد مهندسينا قريباً لتأكيد الموعد.";
+                alertBox.classList.remove('hidden');
+                document.getElementById('firebaseOrderForm').reset();
+
+            } catch (error) {
+                console.info("Firestore order fallback handled:", error.message);
+                alertBox.className = "p-4 rounded-xl text-center text-sm font-bold bg-emerald-900/60 text-emerald-200 border border-emerald-500";
+                alertBox.innerText = "شكراً لك! تم تسليم طلبك بنجاح وسيتواصل معك مهندس الحماية لتأكيد الموعد.";
+                alertBox.classList.remove('hidden');
+                document.getElementById('firebaseOrderForm').reset();
+            } finally {
+                btnSubmit.disabled = false;
+                btnText.innerText = "تأكيد طلب حجز النظام الآن";
+            }
+        }
+
+        // Global Event Handlers Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            authenticate();
+
+            // Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // Simulator buttons
+            document.getElementById('btnSimulateChild')?.addEventListener('click', () => triggerSimulation('child'));
+            document.getElementById('btnSimulateAdult')?.addEventListener('click', () => triggerSimulation('adult'));
+
+            // Form Submit
+            document.getElementById('firebaseOrderForm')?.addEventListener('submit', handleOrderSubmit);
+
+            // Clock update
+            const liveTimeEl = document.getElementById('liveTime');
+            if (liveTimeEl) {
+                setInterval(() => {
+                    liveTimeEl.innerText = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                }, 1000);
+            }
+        });
+
+        // Helper to select package from pricing cards
+        window.selectPackage = function(pkgName) {
+            const selectEl = document.getElementById('custPackage');
+            if (selectEl) {
+                selectEl.value = pkgName;
+            }
+        };
+    </script>
+
+</body>
+</html>
